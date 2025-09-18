@@ -1,19 +1,35 @@
 // src/server.ts
+import * as dotenv from "dotenv";
+dotenv.config();
+
 import express, { Request, Response } from "express";
 import crypto from "crypto";
 import { Octokit } from "@octokit/rest";
 import jwt from "jsonwebtoken";
 
-const {
-  APP_ID,
-  APP_PRIVATE_KEY,
-  GRADER_OWNER,
-  GRADER_REPO,
-  WEBHOOK_SECRET,
-  BACKEND_TOKEN,
-} = process.env;
+// Read envs (APP_PRIVATE_KEY may contain escaped \n)
+const rawAppPrivateKey = process.env.APP_PRIVATE_KEY || "";
+// Convert literal "\n" sequences into newlines if needed
+const NORMALIZED_APP_PRIVATE_KEY = rawAppPrivateKey.includes("\\n")
+  ? rawAppPrivateKey.replace(/\\n/g, "\n")
+  : rawAppPrivateKey;
 
-if (!APP_ID || !APP_PRIVATE_KEY || !GRADER_OWNER || !GRADER_REPO) {
+const APP_ID = process.env.APP_ID;
+const APP_PRIVATE_KEY = NORMALIZED_APP_PRIVATE_KEY;
+const GRADER_OWNER = process.env.GRADER_OWNER;
+const GRADER_REPO = process.env.GRADER_REPO;
+const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET;
+const BACKEND_TOKEN = process.env.BACKEND_TOKEN;
+
+if (!APP_ID || !APP_PRIVATE_KEY || !GRADER_OWNER || !GRADER_REPO || !WEBHOOK_SECRET || !BACKEND_TOKEN) {
+  console.error("Missing envs:", {
+    APP_ID: !!APP_ID,
+    APP_PRIVATE_KEY: !!APP_PRIVATE_KEY,
+    GRADER_OWNER: !!GRADER_OWNER,
+    GRADER_REPO: !!GRADER_REPO,
+    WEBHOOK_SECRET: !!WEBHOOK_SECRET,
+    BACKEND_TOKEN: !!BACKEND_TOKEN,
+  });
   throw new Error("Missing required environment variables");
 }
 
